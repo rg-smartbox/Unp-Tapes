@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SNDWV — Plataforma Musical</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:       #080810;
+      --s1:       #0f0f1c;
+      --s2:       #161626;
+      --border:   #1e1e38;
+      --accent:   #e8ff47;
+      --accent2:  #ff4757;
+      --purple:   #7b4fff;
+      --text:     #eeeeff;
+      --muted:    #5a5a7a;
+      --radius:   10px;
+      --fh:       'Bebas Neue', sans-serif;
+      --fb:       'DM Mono', monospace;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:var(--fb);min-height:100vh;overflow-x:hidden}
+
+    /* ── AMBIENT BACKGROUND ── */
+    body::before{
+      content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+      background:
+        radial-gradient(ellipse 70% 50% at 15% 5%,  rgba(123,79,255,.10) 0%,transparent 60%),
+        radial-gradient(ellipse 50% 40% at 85% 90%, rgba(232,255,71,.07) 0%,transparent 55%),
+        radial-gradient(ellipse 40% 30% at 50% 50%, rgba(255,71,87,.05) 0%,transparent 60%);
+    }
+
+    /* ── NAV ── */
+    nav{
+      position:sticky;top:0;z-index:100;
+      background:rgba(8,8,16,.85);backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 32px;height:60px;
+    }
+    .nav-logo{font-family:var(--fh);font-size:1.6rem;letter-spacing:4px;color:var(--accent)}
+    .nav-logo em{color:var(--text);font-style:normal}
+    .nav-actions{display:flex;gap:12px;align-items:center}
+    .btn{
+      font-family:var(--fb);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+      padding:8px 18px;border-radius:6px;cursor:pointer;text-decoration:none;
+      transition:all .2s;border:1px solid transparent;
+    }
+    .btn-ghost{border-color:var(--border);color:var(--muted);background:transparent}
+    .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+    .btn-solid{background:var(--accent);color:#080810;border-color:var(--accent);font-weight:500}
+    .btn-solid:hover{background:#fff;border-color:#fff}
+
+    /* ── HERO ── */
+    .hero{
+      position:relative;z-index:1;
+      text-align:center;padding:80px 24px 60px;
+    }
+    .hero-tag{
+      display:inline-block;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;
+      color:var(--accent);border:1px solid rgba(232,255,71,.3);border-radius:20px;
+      padding:4px 16px;margin-bottom:20px;
+    }
+    .hero h1{
+      font-family:var(--fh);font-size:clamp(3rem,10vw,7rem);
+      letter-spacing:4px;line-height:.9;margin-bottom:16px;
+    }
+    .hero h1 span{color:var(--accent)}
+    .hero p{color:var(--muted);font-size:.8rem;letter-spacing:.08em;max-width:400px;margin:0 auto}
+
+    /* ── WRAPPER ── */
+    .wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:0 24px 100px}
+
+    /* ── FILTER BAR ── */
+    .filter-bar{
+      display:flex;align-items:center;gap:12px;margin-bottom:40px;
+      flex-wrap:wrap;
+    }
+    .filter-label{font-size:.65rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+    .filter-input{
+      flex:1;min-width:200px;
+      background:var(--s1);border:1px solid var(--border);border-radius:6px;
+      color:var(--text);font-family:var(--fb);font-size:.78rem;
+      padding:8px 14px;outline:none;transition:border-color .2s;
+    }
+    .filter-input:focus{border-color:var(--purple)}
+    .filter-input::placeholder{color:var(--muted)}
+
+    /* ── ARTIST SECTION ── */
+    .artist-section{margin-bottom:56px}
+    .artist-header{
+      display:flex;align-items:center;gap:16px;
+      padding:20px 0 16px;
+      border-bottom:1px solid var(--border);
+      margin-bottom:20px;
+    }
+    .artist-avatar{
+      width:52px;height:52px;border-radius:50%;
+      object-fit:cover;flex-shrink:0;
+      border:2px solid var(--border);
+      background:var(--s2);
+      font-size:1.4rem;display:flex;align-items:center;justify-content:center;
+    }
+    .artist-info h2{font-family:var(--fh);font-size:1.5rem;letter-spacing:2px}
+    .artist-info p{font-size:.68rem;color:var(--muted);letter-spacing:.08em;margin-top:2px}
+    .track-count{
+      margin-left:auto;font-size:.65rem;color:var(--muted);
+      background:var(--s2);border:1px solid var(--border);
+      border-radius:4px;padding:3px 10px;
+    }
+
+    /* ── TRACK CARD ── */
+    .track-list{display:flex;flex-direction:column;gap:12px}
+    .track-card{
+      background:var(--s1);border:1px solid var(--border);
+      border-radius:var(--radius);overflow:hidden;
+      display:grid;grid-template-columns:88px 1fr;
+      transition:border-color .25s,box-shadow .25s;
+      animation:fadeUp .4s ease both;
+    }
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+    .track-card:hover{border-color:var(--purple);box-shadow:0 0 20px rgba(123,79,255,.12)}
+
+    .track-cover{
+      width:88px;height:88px;object-fit:cover;display:block;
+      background:var(--s2);flex-shrink:0;
+    }
+    .track-body{padding:12px 16px 10px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+    .track-meta{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .track-title{font-family:var(--fh);font-size:1.1rem;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .track-genre{
+      font-size:.6rem;color:var(--accent);background:rgba(232,255,71,.07);
+      border:1px solid rgba(232,255,71,.18);border-radius:4px;
+      padding:2px 7px;white-space:nowrap;flex-shrink:0;
+      text-transform:uppercase;letter-spacing:.08em;
+    }
+
+    /* Player row */
+    .audio-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+    .play-btn{
+      width:32px;height:32px;border-radius:50%;background:var(--accent);
+      border:none;cursor:pointer;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+      transition:background .2s,transform .15s;
+    }
+    .play-btn:hover{background:#fff;transform:scale(1.08)}
+    .play-btn svg{width:12px;height:12px;fill:#080810}
+    .seek-wrap{flex:1;display:flex;flex-direction:column;gap:3px}
+    input[type="range"].seek{
+      -webkit-appearance:none;width:100%;height:3px;
+      background:var(--border);border-radius:2px;outline:none;cursor:pointer;
+    }
+    input[type="range"].seek::-webkit-slider-thumb{
+      -webkit-appearance:none;width:10px;height:10px;
+      border-radius:50%;background:var(--accent);cursor:pointer;
+    }
+    .time-row{display:flex;justify-content:space-between;font-size:.6rem;color:var(--muted)}
+    .dl-btn{
+      display:flex;align-items:center;gap:5px;
+      background:transparent;border:1px solid var(--border);border-radius:5px;
+      color:var(--muted);font-family:var(--fb);font-size:.62rem;
+      letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;
+      cursor:pointer;text-decoration:none;transition:border-color .2s,color .2s;flex-shrink:0;
+    }
+    .dl-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .dl-btn svg{width:10px;height:10px;fill:currentColor}
+
+    /* ── EMPTY / LOADING ── */
+    .state-msg{text-align:center;padding:60px 0;color:var(--muted);font-size:.78rem;letter-spacing:.1em}
+    .spinner{
+      width:32px;height:32px;border:2px solid var(--border);
+      border-top-color:var(--accent);border-radius:50%;
+      animation:spin .7s linear infinite;margin:0 auto 16px;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ── FOOTER ── */
+    footer{
+      position:relative;z-index:1;text-align:center;
+      padding:32px 0;border-top:1px solid var(--border);
+      font-size:.65rem;color:var(--muted);letter-spacing:.1em;
+    }
+    footer span{color:var(--accent)}
+
+    @media(max-width:520px){
+      nav{padding:0 16px}
+      .track-card{grid-template-columns:70px 1fr}
+      .track-cover{width:70px;height:70px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">SND<em>WV</em></div>
+  <div class="nav-actions">
+    <a href="dashboard.html" class="btn btn-ghost">Mi Panel</a>
+    <a href="dashboard.html#register" class="btn btn-solid">Unirse</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">· Plataforma independiente ·</div>
+  <h1>ESCUCHA<br/><span>DESCARGA</span></h1>
+  <p>Música de artistas independientes. Sin algoritmos, sin intermediarios.</p>
+</div>
+
+<!-- CONTENIDO PRINCIPAL -->
+<div class="wrap">
+  <div class="filter-bar">
+    <span class="filter-label">Buscar</span>
+    <input type="text" class="filter-input" id="searchInput" placeholder="Artista, canción, género…" oninput="filterTracks()"/>
+  </div>
+
+  <div id="content">
+    <div class="state-msg"><div class="spinner"></div>Cargando artistas…</div>
+  </div>
+</div>
+
+<footer>
+  <p>SNDWV · Música independiente · <span>Hecho con Firebase</span></p>
+</footer>
+
+<!-- FIREBASE SDK -->
+<script type="module">
+  import { initializeApp }              from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection,
+           getDocs, query, orderBy }    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ── REEMPLAZA con tus credenciales Firebase ──
+  const firebaseConfig = {
+  apiKey: "AIzaSyAQeS0wTC4HhRx78uGTvWnfjcZoZCk_zME",
+  authDomain: "unp-tapes-e5942.firebaseapp.com",
+  projectId: "unp-tapes-e5942",
+  storageBucket: "unp-tapes-e5942.firebasestorage.app",
+  messagingSenderId: "850772544349",
+  appId: "1:850772544349:web:c70a87db6e32a24d1876b4"
+  };  
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+
+  // ── ÍCONOS ──
+  const ICON_PLAY  = `<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+  const ICON_PAUSE = `<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+
+  function fmt(s){
+    if(!s||isNaN(s))return'0:00';
+    return`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+  }
+
+  // ── CARGAR DATOS ──
+  let allData = []; // [{artist, tracks:[]}]
+
+  async function loadAll(){
+    try{
+      // 1. Obtener todos los artistas
+      const artistsSnap = await getDocs(collection(db,'artists'));
+      const artists = [];
+      artistsSnap.forEach(d => artists.push({id:d.id,...d.data()}));
+
+      // 2. Para cada artista, obtener sus tracks
+      for(const artist of artists){
+        const tSnap = await getDocs(
+          query(collection(db,`artists/${artist.id}/tracks`), orderBy('createdAt','desc'))
+        );
+        const tracks = [];
+        tSnap.forEach(d => tracks.push({id:d.id,...d.data()}));
+        allData.push({artist, tracks});
+      }
+
+      renderAll(allData);
+    } catch(e){
+      document.getElementById('content').innerHTML =
+        `<div class="state-msg">Error al cargar: ${e.message}</div>`;
+    }
+  }
+
+  function renderAll(data){
+    const container = document.getElementById('content');
+    if(!data.length){
+      container.innerHTML = `<div class="state-msg">Aún no hay artistas registrados.<br/>¡Sé el primero en unirte!</div>`;
+      return;
+    }
+    container.innerHTML = data
+      .filter(d => d.tracks.length > 0)
+      .map(({artist, tracks}) => renderArtistSection(artist, tracks))
+      .join('') || `<div class="state-msg">Aún no hay canciones publicadas.</div>`;
+
+    initPlayers();
+  }
+
+  function renderArtistSection(artist, tracks){
+    const avatarHTML = artist.photoURL
+      ? `<img class="artist-avatar" src="${artist.photoURL}" alt="${artist.name}" style="display:block;"/>`
+      : `<div class="artist-avatar">${(artist.name||'?')[0].toUpperCase()}</div>`;
+
+    return `
+    <div class="artist-section" data-artist="${(artist.name||'').toLowerCase()}">
+      <div class="artist-header">
+        ${avatarHTML}
+        <div class="artist-info">
+          <h2>${artist.name||'Artista'}</h2>
+          <p>${artist.genre||''} ${artist.city ? '· '+artist.city : ''}</p>
+        </div>
+        <span class="track-count">${tracks.length} track${tracks.length!==1?'s':''}</span>
+      </div>
+      <div class="track-list">
+        ${tracks.map(t => renderTrackCard(t)).join('')}
+      </div>
+    </div>`;
+  }
+
+  function renderTrackCard(track){
+    const cover = track.coverURL
+      ? `<img class="track-cover" src="${track.coverURL}" alt="${track.title}"/>`
+      : `<div class="track-cover" style="display:flex;align-items:center;justify-content:center;font-size:2rem;">🎵</div>`;
+    return `
+    <div class="track-card" data-title="${(track.title||'').toLowerCase()}" data-genre="${(track.genre||'').toLowerCase()}">
+      ${cover}
+      <div class="track-body">
+        <div class="track-meta">
+          <span class="track-title">${track.title||'Sin título'}</span>
+          ${track.genre?`<span class="track-genre">${track.genre}</span>`:''}
+        </div>
+        <div class="audio-row">
+          <button class="play-btn" data-playing="false">
+            ${ICON_PLAY}
+          </button>
+          <div class="seek-wrap">
+            <audio preload="metadata" src="${track.audioURL||''}"></audio>
+            <input type="range" class="seek" value="0" min="0" step="0.1"/>
+            <div class="time-row">
+              <span class="current-time">0:00</span>
+              <span class="duration">—:——</span>
+            </div>
+          </div>
+          ${track.audioURL?`
+          <a class="dl-btn" href="${track.audioURL}" download="${track.title||'track'}.mp3" target="_blank">
+            <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zm7-18v10.59l-3.3-3.3-1.41 1.41L12 15.41l4.71-4.71-1.41-1.41L13 12.59V2h-1z"/></svg>
+            DL
+          </a>`:''}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function initPlayers(){
+    document.querySelectorAll('.audio-row').forEach(row=>{
+      const audio = row.querySelector('audio');
+      const seek  = row.querySelector('.seek');
+      const curEl = row.querySelector('.current-time');
+      const durEl = row.querySelector('.duration');
+      const btn   = row.querySelector('.play-btn');
+      if(!audio) return;
+
+      audio.addEventListener('loadedmetadata',()=>{
+        durEl.textContent = fmt(audio.duration);
+        seek.max = audio.duration;
+      });
+      audio.addEventListener('timeupdate',()=>{
+        seek.value = audio.currentTime;
+        curEl.textContent = fmt(audio.currentTime);
+      });
+      audio.addEventListener('ended',()=>{
+        btn.dataset.playing='false'; btn.innerHTML=ICON_PLAY;
+        seek.value=0; curEl.textContent='0:00';
+      });
+
+      btn.addEventListener('click',()=>{
+        const playing = btn.dataset.playing==='true';
+        // pausar todos los demás
+        document.querySelectorAll('.audio-row').forEach(r=>{
+          const a=r.querySelector('audio');
+          const b=r.querySelector('.play-btn');
+          if(a&&a!==audio){a.pause();b.dataset.playing='false';b.innerHTML=ICON_PLAY;}
+        });
+        if(playing){audio.pause();btn.dataset.playing='false';btn.innerHTML=ICON_PLAY;}
+        else{audio.play();btn.dataset.playing='true';btn.innerHTML=ICON_PAUSE;}
+      });
+
+      seek.addEventListener('input',()=>{ audio.currentTime=seek.value; });
+    });
+  }
+
+  // ── BÚSQUEDA ──
+  window.filterTracks = function(){
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    if(!q){ renderAll(allData); return; }
+
+    const filtered = allData.map(({artist,tracks})=>({
+      artist,
+      tracks: tracks.filter(t =>
+        (t.title||'').toLowerCase().includes(q) ||
+        (t.genre||'').toLowerCase().includes(q) ||
+        (artist.name||'').toLowerCase().includes(q)
+      )
+    })).filter(d=>d.tracks.length>0);
+
+    renderAll(filtered);
+  };
+
+  loadAll();
+</script>
+</body>
+</html>
